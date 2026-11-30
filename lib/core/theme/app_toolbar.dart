@@ -141,13 +141,11 @@ class _AppToolbarState extends State<AppToolbar> {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: List.generate(
                             items.length,
-                            (index) => Flexible(
-                              child: _NavItem(
+                            (index) =>_NavItem(
                                 icon: items[index].icon,
                                 accentColor: items[index].accentColor,
                                 selected: widget.currentIndex == index,
                                 onTap: () => widget.onSelected(index),
-                              ),
                             ),
                           ),
                         ),
