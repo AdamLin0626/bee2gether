@@ -1,100 +1,159 @@
-import 'package:bee2gether/core/theme/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'app_colors.dart';
 import 'icon_msgr.dart';
-import '../../models/i18n.dart';
-import 'app_style.dart' hide IconSize;
+import 'app_style.dart';
 
-// 定義導覽項目資料結構（包含圖示、標籤文字與專屬撞色）
+// 僅保留圖示與專屬撞色
 class _ToolbarItemData {
   final String icon;
-  final String label;
   final Color accentColor;
 
   const _ToolbarItemData({
     required this.icon,
-    required this.label,
     required this.accentColor,
   });
 }
 
-class AppToolbar extends StatelessWidget {
+class AppToolbar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onSelected;
+  final bool isCollapsed;
+  final VoidCallback? onExpand;
 
   const AppToolbar({
     super.key,
     required this.currentIndex,
     required this.onSelected,
+    this.isCollapsed = false,
+    this.onExpand,
   });
+
+  @override
+  State<AppToolbar> createState() => _AppToolbarState();
+}
+
+class _AppToolbarState extends State<AppToolbar> {
+  // 內部展開狀態（當使用者主動點擊小圓時，即使尚未反向捲動也會保持展開）
+  late bool _collapsed;
+
+  @override
+  void initState() {
+    super.initState();
+    _collapsed = widget.isCollapsed;
+  }
+
+  @override
+  void didUpdateWidget(covariant AppToolbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isCollapsed != widget.isCollapsed) {
+      _collapsed = widget.isCollapsed;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final items = [
       _ToolbarItemData(
         icon: AppIcon.home.svg,
-        label: 'home'.tr,
-        accentColor: AppColors.darkOrange, // 暖橘
+        accentColor: AppColors.darkOrange,
       ),
       _ToolbarItemData(
         icon: AppIcon.diary.svg,
-        label: 'diary'.tr,
-        accentColor: AppColors.darkYellow, // 亮芥末黃
+        accentColor: AppColors.darkYellow,
       ),
       _ToolbarItemData(
         icon: AppIcon.payment.svg,
-        label: 'payment'.tr,
-        accentColor: AppColors.darkGreen, // 活力薄荷綠
+        accentColor: AppColors.darkGreen,
       ),
       _ToolbarItemData(
         icon: AppIcon.games.svg,
-        label: 'games'.tr,
-        accentColor: AppColors.darkRed, // 泡泡糖亮粉
+        accentColor: AppColors.darkRed,
       ),
       _ToolbarItemData(
         icon: AppIcon.settings.svg,
-        label: 'setup'.tr,
-        accentColor: AppColors.darkBlue, // 電光天空藍
+        accentColor: AppColors.darkBlue,
       ),
     ];
+
+    final activeItem = items[widget.currentIndex.clamp(0, items.length - 1)];
 
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Container(
-          height: 80,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: AppColors.backgroundColor, // 復古奶油白底色
-            borderRadius: BorderRadius.circular(99),
-            // 改為單層粗黑外框
-            border: Border.all(
-              color: AppColors.gray75Color,
-              width: 3.0,
-            ),
-            boxShadow: const [
-              // 保留 Maximalism 實心硬陰影
-              BoxShadow(
-                color: AppColors.gray75Color,
-                offset: Offset(4, 6),
-                blurRadius: 0,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(
-              items.length,
-              (index) => _NavItem(
-                icon: items[index].icon,
-                label: items[index].label,
-                accentColor: items[index].accentColor,
-                selected: currentIndex == index,
-                onTap: () => onSelected(index),
-              ),
-            ),
+        // 靠右下對齊，收合時才會自然縮向右下角
+        child: Align(
+          alignment: Alignment.bottomRight,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // 展開時佔滿可用寬度，收合時縮成 68x68 的正圓按鈕
+              final targetWidth = _collapsed ? 68.0 : constraints.maxWidth;
+              final targetHeight = _collapsed ? 68.0 : 80.0;
+
+              return GestureDetector(
+                onTap: _collapsed
+                    ? () {
+                        setState(() => _collapsed = false);
+                        widget.onExpand?.call();
+                      }
+                    : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeInOutCubic,
+                  width: targetWidth,
+                  height: targetHeight,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _collapsed ? 0 : itemPadding.small,
+                  ),
+                  decoration: BoxDecoration(
+                    // 收合時整顆圓球變成當前分頁的撞色，視覺更鮮明
+                    color: _collapsed
+                        ? activeItem.accentColor
+                        : AppColors.backgroundColor,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: AppColors.gray75Color,
+                      width: 3.0,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: AppColors.gray75Color,
+                        offset: Offset(4, 6),
+                        blurRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: _collapsed
+                      // 收合狀態：只顯示當前選中的圖示（置中於右下小圓內）
+                      ? Center(
+                          child: SvgPicture.asset(
+                            activeItem.icon,
+                            width: IconSize.large,
+                            colorFilter: const ColorFilter.mode(
+                              AppColors.backgroundColor,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        )
+                      // 展開狀態：顯示完整 5 個導覽按鈕
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: List.generate(
+                            items.length,
+                            (index) => Flexible(
+                              child: _NavItem(
+                                icon: items[index].icon,
+                                accentColor: items[index].accentColor,
+                                selected: widget.currentIndex == index,
+                                onTap: () => widget.onSelected(index),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -104,14 +163,12 @@ class AppToolbar extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   final String icon;
-  final String label;
   final Color accentColor;
   final bool selected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
-    required this.label,
     required this.accentColor,
     required this.selected,
     required this.onTap,
@@ -119,70 +176,43 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const inkBlack = Color(0xFF1E1E1E);
-    final iconColor = selected ? AppColors.backgroundColor : inkBlack;
+    final iconColor =
+        selected ? AppColors.backgroundColor : AppColors.gray75Color;
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
+        duration: const Duration(milliseconds: 240),
         curve: Curves.easeOutBack,
         padding: EdgeInsets.symmetric(
-          horizontal: selected ? 40 : 10,
+          horizontal: selected ? 24 : 10,
           vertical: 10,
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           color: selected ? accentColor : Colors.transparent,
           border: Border.all(
-            color: selected ? inkBlack : Colors.transparent,
+            color: selected ? AppColors.gray75Color : Colors.transparent,
             width: 2.5,
           ),
           boxShadow: selected
               ? const [
                   BoxShadow(
-                    color: inkBlack,
+                    color: AppColors.gray75Color,
                     offset: Offset(2, 3),
                     blurRadius: 0,
                   ),
                 ]
               : [],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              icon,
-              width: IconSize.extra,
-              height: null,
-              colorFilter: ColorFilter.mode(
-                iconColor,
-                BlendMode.srcIn,
-              ),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutBack,
-              alignment: Alignment.centerLeft,
-              child: selected
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: TextStyle(
-                          color: iconColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+        child: SvgPicture.asset(
+          icon,
+          width: IconSize.large,
+          colorFilter: ColorFilter.mode(
+            iconColor,
+            BlendMode.srcIn,
+          ),
         ),
       ),
     );

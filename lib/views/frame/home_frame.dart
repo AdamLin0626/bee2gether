@@ -1,3 +1,4 @@
+import 'package:bee2gether/core/theme/app_style.dart';
 import 'package:material_ui/material_ui.dart';
 
 // import 'package:bee2gether/core/i18n/i18n.dart';
@@ -20,7 +21,7 @@ class HomeFrame extends StatelessWidget {
       color: AppColors.transparentColor,
       width: double.infinity,
       height: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(itemPadding.top),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween, 
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,14 +37,14 @@ class HomeFrame extends StatelessWidget {
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      padding: EdgeInsets.symmetric(horizontal: itemPadding.small),
                       child: SvgPicture.asset(
                         'assets/icons/heart.svg',
                         colorFilter: const ColorFilter.mode(
                           AppColors.redColor, 
                           BlendMode.srcIn
                         ),
-                        width: IconSize.small,
+                        width: IconSize.medium,
                         height: null,
                       ),
                     ),
@@ -61,7 +62,7 @@ class HomeFrame extends StatelessWidget {
           // TopRight
           SvgPicture.asset(
             'assets/icons/notification.svg',
-            width: IconSize.small,
+            width: IconSize.large,
             height: null,
             colorFilter: const ColorFilter.mode(
               AppColors.gray75Color,
