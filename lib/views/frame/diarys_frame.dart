@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../core/i18n/i18n.dart';
+import '../../models/i18n.dart';
 
 // styles
 // import 'package:bee2gether/assets/theme/app_shapes.dart';

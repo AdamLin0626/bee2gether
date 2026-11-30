@@ -43,8 +43,8 @@ class HomeFrame extends StatelessWidget {
                           AppColors.redColor, 
                           BlendMode.srcIn
                         ),
-                        width: IconSize.content,
-                        height: IconSize.content,
+                        width: IconSize.small,
+                        height: null,
                       ),
                     ),
                   ),
@@ -61,8 +61,8 @@ class HomeFrame extends StatelessWidget {
           // TopRight
           SvgPicture.asset(
             'assets/icons/notification.svg',
-            width: IconSize.content,
-            height: IconSize.content,
+            width: IconSize.small,
+            height: null,
             colorFilter: const ColorFilter.mode(
               AppColors.gray75Color,
               BlendMode.srcIn,
