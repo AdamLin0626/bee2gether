@@ -185,7 +185,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.backgroundColor,
+      color: AppColors.transparentColor,
       width: double.infinity,
       height: double.infinity,
       child: Column(
