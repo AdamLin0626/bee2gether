@@ -44,16 +44,20 @@ class _HomeViewState extends State<HomeView> {
       extendBody: true,
 
       // 監聽各個 Frame 內部的滾動方向
-      body: NotificationListener<UserScrollNotification>(
-        onNotification: (notification) {
-          if (notification.direction == ScrollDirection.reverse &&
-              !isToolbarCollapsed) {
-            // 往下滑動瀏覽內容 -> 收合為右下角小圓
-            setState(() => isToolbarCollapsed = true);
-          }
-          return false;
-        },
-        child: pages[pageIndex],
+      body: SafeArea(
+        top: true,
+        bottom: false,
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: (notification) {
+            if (notification.direction == ScrollDirection.reverse &&
+                !isToolbarCollapsed) {
+              // 往下滑動瀏覽內容 -> 收合為右下角小圓
+              setState(() => isToolbarCollapsed = true);
+            }
+            return false;
+          },
+          child: pages[pageIndex],
+        ),
       ),
 
       bottomNavigationBar: AppToolbar(
