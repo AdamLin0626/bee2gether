@@ -16,7 +16,7 @@ class _ItemPadding {
 
 /// 全域間距常數
 const itemPadding = _ItemPadding(
-  top: 28.0,
+  top: 16.0,
   bottom: 24.0,
   small: 8.0,
   extra: 32.0,

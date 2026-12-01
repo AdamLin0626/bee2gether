@@ -1,0 +1,16 @@
+class ChessModel {
+  ChessModel()
+    : board = [
+        ...'rnbqkbnr'.split(''),
+        ...List<String>.filled(8, 'p'),
+        ...List<String>.filled(32, ''),
+        ...List<String>.filled(8, 'P'),
+        ...'RNBQKBNR'.split(''),
+      ];
+
+  final List<String> board;
+  int turn = 1;
+  int? selected;
+  String status = '玩家 1（白棋）先行。';
+  bool finished = false;
+}

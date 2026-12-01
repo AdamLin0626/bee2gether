@@ -2,7 +2,7 @@ import 'package:bee2gether/core/theme/app_style.dart';
 import 'package:material_ui/material_ui.dart';
 
 // import 'package:bee2gether/core/i18n/i18n.dart';
-import '../../models/database_service.dart';
+import '../../models/get_app_settings.dart';
 
 // styles
 import 'package:flutter_svg/flutter_svg.dart';
@@ -33,7 +33,9 @@ class HomeFrame extends StatelessWidget {
                   color: AppColors.gray75Color,
                 ),
                 children: [
-                  TextSpan(text: DatabaseService.getValue("A_name")),
+                  TextSpan(
+                    text: AppSettings.getValue('A_name', defaultValue: 'A'),
+                  ),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
@@ -49,7 +51,9 @@ class HomeFrame extends StatelessWidget {
                       ),
                     ),
                   ),
-                  TextSpan(text: DatabaseService.getValue("B_name")),
+                  TextSpan(
+                    text: AppSettings.getValue('B_name', defaultValue: 'B'),
+                  ),
                 ],
               ),
               maxLines: 1,
