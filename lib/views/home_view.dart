@@ -39,7 +39,7 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
+      backgroundColor: AppColors.lightRed,
       // 讓內容延伸到底部懸浮 Toolbar 後方，視覺更連貫
       extendBody: true,
 
