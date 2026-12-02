@@ -47638,7 +47638,7 @@ s=r.a.e
 if(a.e!==s){r.d=s
 r.e=!1}},
 L(a){var s=null,r=A.b([new A.p1("assets/icons/home.svg",B.J7),new A.p1("assets/icons/diary.svg",B.eQ),new A.p1("assets/icons/payment.svg",B.GL),new A.p1("assets/icons/games.svg",B.dS),new A.p1("assets/icons/settings.svg",B.pm)],t.MX)
-return A.R1(!0,new A.c3(B.KX,new A.eK(B.Dh,s,s,A.ab0(new A.aoQ(this,r[B.f.cb(this.a.c,0,4)],r)),s),s),!0)}}
+return A.R1(!0,new A.c3(B.KX,new A.eK(B.Dh,s,s,A.ab0(new A.aoQ(this,r[B.f.cb(this.a.c,0,4)],r)),s),s),!1)}}
 A.aoQ.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=h.a,e=f.d
 e===$&&A.a()
