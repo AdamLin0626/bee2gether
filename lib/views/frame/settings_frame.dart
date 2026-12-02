@@ -145,7 +145,7 @@ class _SettingsFrameState extends State<SettingsFrame> {
         final currentValue = setting.value?.toString();
         final selectedValue = options.contains(currentValue) ? currentValue : null;
         return DropdownButtonFormField<String>(
-          value: selectedValue,
+          initialValue: selectedValue,
           decoration: const InputDecoration(
             border: OutlineInputBorder(
               borderRadius: BorderRadius.zero,

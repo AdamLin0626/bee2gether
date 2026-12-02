@@ -11,8 +11,9 @@ class TicTacToeController extends ChangeNotifier {
     if (index < 0 ||
         index >= model.cells.length ||
         model.winner != 0 ||
-        model.cells[index] != 0)
+        model.cells[index] != 0) {
       return;
+    }
     model.cells[index] = model.turn;
     model.winner = _findWinner(model.cells, 3, 3);
     if (model.winner == 0 && !model.cells.contains(0)) model.winner = -1;

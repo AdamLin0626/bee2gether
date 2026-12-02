@@ -24,8 +24,9 @@ class NumberGuessController extends ChangeNotifier {
         digit.length != 1 ||
         int.tryParse(digit) == null ||
         model.input.length >= 4 ||
-        model.input.contains(digit))
+        model.input.contains(digit)) {
       return;
+    }
     model.input += digit;
     notifyListeners();
   }
@@ -45,8 +46,9 @@ class NumberGuessController extends ChangeNotifier {
   bool submit() {
     if (model.finished ||
         model.input.length != 4 ||
-        model.input.split('').toSet().length != 4)
+        model.input.split('').toSet().length != 4) {
       return false;
+    }
     final exact = List.generate(
       4,
       (i) => model.secret[i] == model.input[i],

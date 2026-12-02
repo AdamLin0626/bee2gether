@@ -25,7 +25,7 @@ enum AppIcon {
 
 extension AppIconPath on AppIcon {
   String get svg =>
-      'assets/icons/${name}.svg';
+      'assets/icons/$name.svg';
 }
 
 class IconSize {

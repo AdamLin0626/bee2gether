@@ -36,8 +36,9 @@ class SudokuController extends ChangeNotifier {
     final index = model.selected;
     if (index == null ||
         SudokuModel.puzzle[index] != 0 ||
-        !isValid(index, value))
+        !isValid(index, value)) {
       return false;
+    }
     model.cells[index] = value;
     notifyListeners();
     return true;
@@ -47,8 +48,9 @@ class SudokuController extends ChangeNotifier {
     final index = model.selected;
     if (index == null ||
         SudokuModel.puzzle[index] != 0 ||
-        model.cells[index] == 0)
+        model.cells[index] == 0) {
       return;
+    }
     model.cells[index] = 0;
     notifyListeners();
   }

@@ -37,11 +37,13 @@ class AppToolbar extends StatefulWidget {
 class _AppToolbarState extends State<AppToolbar> {
   // 內部展開狀態（當使用者主動點擊小圓時，即使尚未反向捲動也會保持展開）
   late bool _collapsed;
+  bool _showExpandedItems = false;
 
   @override
   void initState() {
     super.initState();
     _collapsed = widget.isCollapsed;
+    _showExpandedItems = !_collapsed;
   }
 
   @override
@@ -49,6 +51,7 @@ class _AppToolbarState extends State<AppToolbar> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isCollapsed != widget.isCollapsed) {
       _collapsed = widget.isCollapsed;
+      _showExpandedItems = false;
     }
   }
 
@@ -94,13 +97,21 @@ class _AppToolbarState extends State<AppToolbar> {
               return GestureDetector(
                 onTap: _collapsed
                     ? () {
-                        setState(() => _collapsed = false);
+                        setState(() {
+                          _collapsed = false;
+                          _showExpandedItems = false;
+                        });
                         widget.onExpand?.call();
                       }
                     : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeInOutCubic,
+                  onEnd: () {
+                    if (!_collapsed && !_showExpandedItems) {
+                      setState(() => _showExpandedItems = true);
+                    }
+                  },
                   width: targetWidth,
                   height: targetHeight,
                   padding: EdgeInsets.symmetric(
@@ -124,28 +135,31 @@ class _AppToolbarState extends State<AppToolbar> {
                       ),
                     ],
                   ),
-                  child: _collapsed
-                      // 收合狀態：只顯示當前選中的圖示（置中於右下小圓內）
+                  child: _collapsed || !_showExpandedItems
+                      // Keep the active icon visible while the toolbar expands.
                       ? Center(
                           child: SvgPicture.asset(
                             activeItem.icon,
                             width: IconSize.large,
-                            colorFilter: const ColorFilter.mode(
-                              AppColors.backgroundColor,
+                            colorFilter: ColorFilter.mode(
+                              _collapsed
+                                  ? AppColors.backgroundColor
+                                  : AppColors.gray75Color,
                               BlendMode.srcIn,
                             ),
                           ),
                         )
                       // 展開狀態：顯示完整 5 個導覽按鈕
                       : Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: List.generate(
                             items.length,
-                            (index) =>_NavItem(
+                            (index) => Expanded(
+                              child: _NavItem(
                                 icon: items[index].icon,
                                 accentColor: items[index].accentColor,
                                 selected: widget.currentIndex == index,
                                 onTap: () => widget.onSelected(index),
+                              ),
                             ),
                           ),
                         ),
@@ -177,42 +191,64 @@ class _NavItem extends StatelessWidget {
     final iconColor =
         selected ? AppColors.backgroundColor : AppColors.gray75Color;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutBack,
-        padding: EdgeInsets.symmetric(
-          horizontal: selected ? 24 : 10,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          color: selected ? accentColor : Colors.transparent,
-          border: Border.all(
-            color: selected ? AppColors.gray75Color : Colors.transparent,
-            width: 2.5,
-          ),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: AppColors.gray75Color,
-                    offset: Offset(2, 3),
-                    blurRadius: 0,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Keep each item within its equal share of the toolbar.
+        final iconWidth = (constraints.maxWidth - 5)
+            .clamp(0.0, IconSize.large)
+            .toDouble();
+        final maxHorizontalPadding =
+            ((constraints.maxWidth - iconWidth - 5) / 2)
+                .clamp(0.0, 24.0)
+                .toDouble();
+        final horizontalPadding = selected
+            ? maxHorizontalPadding
+            : maxHorizontalPadding.clamp(0.0, 10.0).toDouble();
+
+        return GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.expand(
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                padding: EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  color: selected ? accentColor : Colors.transparent,
+                  border: Border.all(
+                    color: selected
+                        ? AppColors.gray75Color
+                        : Colors.transparent,
+                    width: 2.5,
                   ),
-                ]
-              : [],
-        ),
-        child: SvgPicture.asset(
-          icon,
-          width: IconSize.large,
-          colorFilter: ColorFilter.mode(
-            iconColor,
-            BlendMode.srcIn,
+                  boxShadow: selected
+                      ? const [
+                          BoxShadow(
+                            color: AppColors.gray75Color,
+                            offset: Offset(2, 3),
+                            blurRadius: 0,
+                          ),
+                        ]
+                      : [],
+                ),
+                child: SvgPicture.asset(
+                  icon,
+                  width: iconWidth,
+                  colorFilter: ColorFilter.mode(
+                    iconColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

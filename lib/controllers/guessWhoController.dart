@@ -25,8 +25,9 @@ class GuessWhoController extends ChangeNotifier {
     if (model.finished ||
         index < 0 ||
         index >= model.characters.length ||
-        !model.removed.add(index))
+        !model.removed.add(index)) {
       return;
+    }
     model.status = '已排除 ${model.characters[index].name}。';
     notifyListeners();
   }

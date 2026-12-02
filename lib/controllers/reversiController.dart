@@ -45,8 +45,9 @@ class ReversiController extends ChangeNotifier {
           r < 8 &&
           c >= 0 &&
           c < 8 &&
-          model.cells[r * 8 + c] == player)
+          model.cells[r * 8 + c] == player) {
         result.addAll(line);
+      }
     }
     return result;
   }
@@ -62,8 +63,9 @@ class ReversiController extends ChangeNotifier {
     model.turn = 3 - model.turn;
     if (legalMoves().isEmpty) {
       model.turn = 3 - model.turn;
-      if (legalMoves().isEmpty || !model.cells.contains(0))
+      if (legalMoves().isEmpty || !model.cells.contains(0)) {
         model.finished = true;
+      }
     }
     notifyListeners();
     return true;

@@ -63,8 +63,9 @@ class DominoesController extends ChangeNotifier {
   bool passTurn() {
     if (model.finished ||
         model.boneyard.isNotEmpty ||
-        model.currentHand.any(canPlay))
+        model.currentHand.any(canPlay)) {
       return false;
+    }
     model.turn = 3 - model.turn;
     notifyListeners();
     return true;

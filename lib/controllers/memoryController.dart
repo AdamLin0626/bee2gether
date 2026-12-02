@@ -22,8 +22,9 @@ class MemoryController extends ChangeNotifier {
         index >= model.cards.length ||
         model.checking ||
         model.matched.contains(index) ||
-        model.open.contains(index))
+        model.open.contains(index)) {
       return;
+    }
     model.open.add(index);
     if (model.first == null) {
       model.first = index;

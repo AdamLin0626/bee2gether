@@ -10,13 +10,15 @@ class ChessController extends ChangeNotifier {
   final ChessModel model;
 
   bool canMove(int from, int to) {
-    if (from < 0 || from >= 64 || to < 0 || to >= 64 || from == to)
+    if (from < 0 || from >= 64 || to < 0 || to >= 64 || from == to) {
       return false;
+    }
     final piece = model.board[from];
     final target = model.board[to];
     if (piece.isEmpty ||
-        (target.isNotEmpty && _isWhite(piece) == _isWhite(target)))
+        (target.isNotEmpty && _isWhite(piece) == _isWhite(target))) {
       return false;
+    }
     final row = from ~/ 8;
     final col = from % 8;
     final targetRow = to ~/ 8;
@@ -31,8 +33,9 @@ class ChessController extends ChangeNotifier {
           target.isEmpty &&
           dr == direction * 2 &&
           row == (_isWhite(piece) ? 6 : 1) &&
-          model.board[(row + direction) * 8 + col].isEmpty)
+          model.board[(row + direction) * 8 + col].isEmpty) {
         return true;
+      }
       return dr == direction && dc.abs() == 1 && target.isNotEmpty;
     }
     if (type == 'n') {
@@ -44,16 +47,18 @@ class ChessController extends ChangeNotifier {
     final diagonal = dr.abs() == dc.abs();
     if ((type == 'r' && !straight) ||
         (type == 'b' && !diagonal) ||
-        (type == 'q' && !straight && !diagonal))
+        (type == 'q' && !straight && !diagonal)) {
       return false;
+    }
     final steps = max(dr.abs(), dc.abs());
     final stepRow = dr == 0 ? 0 : dr ~/ dr.abs();
     final stepCol = dc == 0 ? 0 : dc ~/ dc.abs();
     for (var step = 1; step < steps; step++) {
       if (model
           .board[(row + stepRow * step) * 8 + col + stepCol * step]
-          .isNotEmpty)
+          .isNotEmpty) {
         return false;
+      }
     }
     return true;
   }

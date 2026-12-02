@@ -28,8 +28,9 @@ class MancalaController extends ChangeNotifier {
     while (stones > 0) {
       current = (current + 1) % 14;
       if ((model.turn == 1 && current == 13) ||
-          (model.turn == 2 && current == 6))
+          (model.turn == 2 && current == 6)) {
         continue;
+      }
       model.pits[current]++;
       stones--;
     }

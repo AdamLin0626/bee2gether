@@ -11,6 +11,12 @@ class ChessModel {
   final List<String> board;
   int turn = 1;
   int? selected;
+  int? enPassantTarget;
+  bool whiteKingSideCastle = true;
+  bool whiteQueenSideCastle = true;
+  bool blackKingSideCastle = true;
+  bool blackQueenSideCastle = true;
   String status = '玩家 1（白棋）先行。';
   bool finished = false;
+  bool isCurrentPlayerInCheck = false;
 }
