@@ -37,13 +37,11 @@ class AppToolbar extends StatefulWidget {
 class _AppToolbarState extends State<AppToolbar> {
   // 內部展開狀態（當使用者主動點擊小圓時，即使尚未反向捲動也會保持展開）
   late bool _collapsed;
-  bool _showExpandedItems = false;
 
   @override
   void initState() {
     super.initState();
     _collapsed = widget.isCollapsed;
-    _showExpandedItems = !_collapsed;
   }
 
   @override
@@ -51,7 +49,6 @@ class _AppToolbarState extends State<AppToolbar> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isCollapsed != widget.isCollapsed) {
       _collapsed = widget.isCollapsed;
-      _showExpandedItems = false;
     }
   }
 
@@ -88,6 +85,7 @@ class _AppToolbarState extends State<AppToolbar> {
         // 靠右下對齊，收合時才會自然縮向右下角
         child: Align(
           alignment: Alignment.bottomRight,
+          heightFactor: 1,
           child: LayoutBuilder(
             builder: (context, constraints) {
               // 展開時佔滿可用寬度，收合時縮成 68x68 的正圓按鈕
@@ -99,7 +97,6 @@ class _AppToolbarState extends State<AppToolbar> {
                     ? () {
                         setState(() {
                           _collapsed = false;
-                          _showExpandedItems = false;
                         });
                         widget.onExpand?.call();
                       }
@@ -107,11 +104,6 @@ class _AppToolbarState extends State<AppToolbar> {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeInOutCubic,
-                  onEnd: () {
-                    if (!_collapsed && !_showExpandedItems) {
-                      setState(() => _showExpandedItems = true);
-                    }
-                  },
                   width: targetWidth,
                   height: targetHeight,
                   padding: EdgeInsets.symmetric(
@@ -135,34 +127,42 @@ class _AppToolbarState extends State<AppToolbar> {
                       ),
                     ],
                   ),
-                  child: _collapsed || !_showExpandedItems
-                      // Keep the active icon visible while the toolbar expands.
-                      ? Center(
-                          child: SvgPicture.asset(
-                            activeItem.icon,
-                            width: IconSize.large,
-                            colorFilter: ColorFilter.mode(
-                              _collapsed
-                                  ? AppColors.backgroundColor
-                                  : AppColors.gray75Color,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        )
-                      // 展開狀態：顯示完整 5 個導覽按鈕
-                      : Row(
-                          children: List.generate(
-                            items.length,
-                            (index) => Expanded(
-                              child: _NavItem(
-                                icon: items[index].icon,
-                                accentColor: items[index].accentColor,
-                                selected: widget.currentIndex == index,
-                                onTap: () => widget.onSelected(index),
+                  child: LayoutBuilder(
+                    builder: (context, contentConstraints) {
+                      final minimumNavWidth =
+                          items.length * (IconSize.small + 5);
+                      final showNavItems =
+                          !_collapsed &&
+                          contentConstraints.maxWidth >= minimumNavWidth;
+
+                      return showNavItems
+                          ? Row(
+                              children: List.generate(
+                                items.length,
+                                (index) => Expanded(
+                                  child: _NavItem(
+                                    icon: items[index].icon,
+                                    accentColor: items[index].accentColor,
+                                    selected: widget.currentIndex == index,
+                                    onTap: () => widget.onSelected(index),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
+                            )
+                          : Center(
+                              child: SvgPicture.asset(
+                                activeItem.icon,
+                                width: IconSize.large,
+                                colorFilter: ColorFilter.mode(
+                                  _collapsed
+                                      ? AppColors.backgroundColor
+                                      : AppColors.gray75Color,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            );
+                    },
+                  ),
                 ),
               );
             },
