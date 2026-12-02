@@ -40,8 +40,8 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      // 讓內容延伸到底部懸浮 Toolbar 後方，視覺更連貫
-      extendBody: true,
+      // 讓可捲動內容停在底部懸浮工具列上方，不被遮住
+      extendBody: false,
 
       // 監聽各個 Frame 內部的滾動方向
       body: SafeArea(
