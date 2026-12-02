@@ -83,6 +83,8 @@ class _AppToolbarState extends State<AppToolbar> {
     final activeItem = items[widget.currentIndex.clamp(0, items.length - 1)];
 
     return SafeArea(
+      top: false,
+      bottom: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         // 靠右下對齊，收合時才會自然縮向右下角
