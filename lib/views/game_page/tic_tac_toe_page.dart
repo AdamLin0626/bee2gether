@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/ticTacToeController.dart';
+import '../../core/theme/app_colors.dart';
+import 'game_page_components.dart';
 
 class TicTacToePage extends StatelessWidget {
   const TicTacToePage({super.key, required this.controller});
@@ -8,9 +10,77 @@ class TicTacToePage extends StatelessWidget {
   final TicTacToeController controller;
 
   @override
-  Widget build(BuildContext context) => const SizedBox.expand();
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (context, _) {
+      final model = controller.model;
+      final status = switch (model.winner) {
+        1 => '玩家 1 獲勝',
+        2 => '玩家 2 獲勝',
+        -1 => '平手',
+        _ => '玩家 ${model.turn} 的回合',
+      };
+
+      return GamePageLayout(
+        status: status,
+        subtitle: '玩家 1 使用 X，玩家 2 使用 O',
+        board: AspectRatio(
+          aspectRatio: 1,
+          child: GridView.builder(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(2),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+            ),
+            itemCount: model.cells.length,
+            itemBuilder: (context, index) {
+              final value = model.cells[index];
+              final symbol = value == 1
+                  ? 'X'
+                  : value == 2
+                  ? 'O'
+                  : '';
+              final color = value == 1
+                  ? AppColors.darkOrange
+                  : AppColors.darkBlue;
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: model.winner == 0
+                      ? () => controller.play(index)
+                      : null,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.gray25Color,
+                        width: 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      symbol,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 42,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        onRestart: controller.restart,
+      );
+    },
+  );
 }
 
-Widget buildTicTacToePage(ChangeNotifier controller) => TicTacToePage(
-  controller: controller as TicTacToeController,
-);
+Widget buildTicTacToePage(ChangeNotifier controller) =>
+    TicTacToePage(controller: controller as TicTacToeController);

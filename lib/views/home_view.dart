@@ -27,13 +27,21 @@ class _HomeViewState extends State<HomeView> {
   void initState() {
     super.initState();
 
-    pages = const [
+    pages = [
       HomeFrame(),
       DiarysFrame(),
       StoreFrame(),
-      GamesFrame(),
+      GamesFrame(onToolbarSelected: _onToolbarSelected),
       SettingsFrame(),
     ];
+  }
+
+  void _onToolbarSelected(int index) {
+    if (!mounted) return;
+    setState(() {
+      pageIndex = index;
+      isToolbarCollapsed = false;
+    });
   }
 
   @override
@@ -67,13 +75,7 @@ class _HomeViewState extends State<HomeView> {
         onExpand: () {
           setState(() => isToolbarCollapsed = false);
         },
-        onSelected: (index) {
-          setState(() {
-            pageIndex = index;
-            // 切換分頁時確保為展開狀態
-            isToolbarCollapsed = false;
-          });
-        },
+        onSelected: _onToolbarSelected,
       ),
     );
   }

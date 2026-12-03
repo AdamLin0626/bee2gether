@@ -22,7 +22,7 @@ class GamePageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.backgroundColor,
+    color: Colors.transparent,
     child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       child: Center(

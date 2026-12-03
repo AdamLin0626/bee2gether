@@ -5,7 +5,9 @@ import 'package:bee2gether/models/gameCatalogModel.dart';
 import 'package:bee2gether/views/game_page.dart';
 
 class GamesFrame extends StatelessWidget {
-  const GamesFrame({super.key});
+  const GamesFrame({super.key, required this.onToolbarSelected});
+
+  final ValueChanged<int> onToolbarSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,8 @@ class GamesFrame extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => newPage(context, game.id),
+            onTap: () =>
+                newPage(context, game.id, onToolbarSelected: onToolbarSelected),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
