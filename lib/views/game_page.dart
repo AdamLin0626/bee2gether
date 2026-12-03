@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
-import '../core/theme/app_toolbar.dart';
 import '../models/gameCatalogModel.dart';
 import '../controllers/gameControllerFactory.dart';
 import '../models/i18n.dart';
@@ -16,6 +15,14 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 String? _visibleOnlineMatchId;
 
+PageRoute<void> _gamePageRoute(WidgetBuilder builder) => PageRouteBuilder<void>(
+  pageBuilder: (context, _, __) => builder(context),
+  transitionDuration: const Duration(milliseconds: 220),
+  reverseTransitionDuration: const Duration(milliseconds: 180),
+  transitionsBuilder: (_, animation, __, child) =>
+      FadeTransition(opacity: animation, child: child),
+);
+
 Future<void> openIncomingOnlineGame(OnlineGameMatch match) async {
   if (_visibleOnlineMatchId == match.matchId) return;
   final game = gameInfoFor(match.gameType);
@@ -24,11 +31,10 @@ Future<void> openIncomingOnlineGame(OnlineGameMatch match) async {
 
   _visibleOnlineMatchId = match.matchId;
   await navigator.push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => GameHostPage(
+    _gamePageRoute(
+      (_) => GameHostPage(
         game: game,
         controller: createGameController(match.gameType),
-        onToolbarSelected: (_) {},
         onlineMatch: match,
       ),
     ),
@@ -42,12 +48,8 @@ void closeIncomingOnlineGame(String matchId) {
   if (navigator?.canPop() == true) navigator!.pop();
 }
 
-/// Opens the selected game's page and keeps the app toolbar available.
-Future<void> newPage(
-  BuildContext context,
-  String gameId, {
-  required ValueChanged<int> onToolbarSelected,
-}) async {
+/// Opens the selected game's page without the home toolbar or edge-swipe pop.
+Future<void> newPage(BuildContext context, String gameId) async {
   final game = gameInfoFor(gameId);
   if (game == null) return;
   const onlineGames = {'tictactoe', 'dotsandboxes', 'chess', 'connectfour'};
@@ -70,11 +72,10 @@ Future<void> newPage(
   }
 
   await Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => GameHostPage(
+    _gamePageRoute(
+      (_) => GameHostPage(
         game: game,
         controller: createGameController(gameId),
-        onToolbarSelected: onToolbarSelected,
         onlineMatch: onlineMatch,
       ),
     ),
@@ -89,13 +90,11 @@ class GameHostPage extends StatefulWidget {
     super.key,
     required this.game,
     required this.controller,
-    required this.onToolbarSelected,
     this.onlineMatch,
   });
 
   final GameInfo game;
   final ChangeNotifier controller;
-  final ValueChanged<int> onToolbarSelected;
   final OnlineGameMatch? onlineMatch;
 
   @override
@@ -152,13 +151,6 @@ class _GameHostPageState extends State<GameHostPage> {
               ),
             ],
           ),
-    bottomNavigationBar: AppToolbar(
-      currentIndex: 3,
-      onSelected: (index) {
-        Navigator.of(context).pop();
-        widget.onToolbarSelected(index);
-      },
-    ),
   );
 
   Widget _onlineStatusPanel() {
@@ -166,6 +158,8 @@ class _GameHostPageState extends State<GameHostPage> {
     final connection = RoomConnectionService.instance;
     final status = !connection.isPartnerOnline
         ? 'game.waiting_partner_reconnect'.tr
+        : !connection.isMatchAccepted(bridge.match.matchId)
+        ? 'game.invite.waiting'.tr
         : bridge.isFinished
         ? 'game.finished_restart_together'.tr
         : bridge.isMyTurn

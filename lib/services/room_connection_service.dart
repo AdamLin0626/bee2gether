@@ -73,6 +73,7 @@ class RoomConnectionService extends ChangeNotifier {
   final Map<String, RoomParticipant> _players = {};
   final Map<String, OnlineGameState> _latestGameStates = {};
   final Map<String, ValueChanged<OnlineGameState>> _gameListeners = {};
+  final Set<String> _acceptedMatches = {};
   final Random _random = Random.secure();
 
   MqttClient? _client;
@@ -111,6 +112,8 @@ class RoomConnectionService extends ChangeNotifier {
       partner?.online == true &&
       _client?.connectionStatus?.state == MqttConnectionState.connected;
 
+  bool isMatchAccepted(String matchId) => _acceptedMatches.contains(matchId);
+
   set onIncomingGameStart(ValueChanged<OnlineGameMatch>? callback) {
     _onIncomingGameStart = callback;
     final pending = _pendingIncomingMatch;
@@ -141,16 +144,10 @@ class RoomConnectionService extends ChangeNotifier {
   Future<void> reconnect(PairingDetails pairing) async {
     if (_client != null || isBusy) return;
     _partnerId = pairing.partnerId;
-    await _connectToRoom(
-      pairing.roomCode,
-      existingPlayerId: pairing.playerId,
-    );
+    await _connectToRoom(pairing.roomCode, existingPlayerId: pairing.playerId);
   }
 
-  Future<void> _connectToRoom(
-    String code, {
-    String? existingPlayerId,
-  }) async {
+  Future<void> _connectToRoom(String code, {String? existingPlayerId}) async {
     if (isBusy) return;
     await _closeClient(_client);
     _client = null;
@@ -249,7 +246,6 @@ class RoomConnectionService extends ChangeNotifier {
     if (!_supportedGames.contains(gameType)) {
       throw ArgumentError.value(gameType, 'gameType', 'Unsupported game.');
     }
-    if (!isPartnerOnline) throw StateError('Your partner is offline.');
     if (_activeMatch != null) throw StateError('A game is already active.');
 
     final match = OnlineGameMatch(
@@ -259,26 +255,45 @@ class RoomConnectionService extends ChangeNotifier {
     );
     _activeMatch = match;
     _latestGameStates.remove(match.matchId);
-    _publishJson(
-      '$_roomTopic/games/session',
-      {
+    try {
+      _publishJson('$_roomTopic/games/session', {
         'kind': 'game-session',
         'active': true,
         'gameType': match.gameType,
         'matchId': match.matchId,
         'hostId': match.hostId,
         'playerId': _playerId,
-      },
-      retain: true,
-    );
+      }, retain: true);
+    } catch (_) {
+      if (_activeMatch?.matchId == match.matchId) _activeMatch = null;
+      rethrow;
+    }
     notifyListeners();
     return match;
   }
 
-  void addGameListener(
-    String matchId,
-    ValueChanged<OnlineGameState> listener,
-  ) {
+  bool acceptGameInvitation(OnlineGameMatch match) {
+    final activeMatch = _activeMatch;
+    if (activeMatch?.matchId != match.matchId) return false;
+
+    _acceptedMatches.add(match.matchId);
+    _publishJson(
+      '$_roomTopic/games/session',
+      {
+        'kind': 'game-accepted',
+        'gameType': match.gameType,
+        'matchId': match.matchId,
+        'hostId': match.hostId,
+        'playerId': _playerId,
+      },
+      retain: false,
+      throwIfOffline: false,
+    );
+    notifyListeners();
+    return true;
+  }
+
+  void addGameListener(String matchId, ValueChanged<OnlineGameState> listener) {
     _gameListeners[matchId] = listener;
     final current = _latestGameStates[matchId];
     if (current != null) listener(current);
@@ -377,6 +392,17 @@ class RoomConnectionService extends ChangeNotifier {
     if (matchId.isEmpty || senderId.isEmpty || senderId == _playerId) return;
     if (_partnerId.isNotEmpty && senderId != _partnerId) return;
 
+    if (kind == 'game-accepted') {
+      final match = _activeMatch;
+      if (match?.matchId == matchId &&
+          match?.hostId == _playerId &&
+          match?.gameType == data['gameType']?.toString()) {
+        _acceptedMatches.add(matchId);
+        notifyListeners();
+      }
+      return;
+    }
+
     if (kind == 'game-end') {
       final match = _activeMatch;
       if (match?.matchId == matchId) {
@@ -390,7 +416,7 @@ class RoomConnectionService extends ChangeNotifier {
     if (!_supportedGames.contains(gameType) || hostId.isEmpty) return;
 
     final current = _activeMatch;
-    if (current != null && current.matchId != matchId) return;
+    if (current != null) return;
     final match = OnlineGameMatch(
       gameType: gameType,
       matchId: matchId,
@@ -440,6 +466,7 @@ class RoomConnectionService extends ChangeNotifier {
   void _finishMatch(String matchId, {required bool notifyRemote}) {
     if (_activeMatch?.matchId != matchId) return;
     _activeMatch = null;
+    _acceptedMatches.remove(matchId);
     _latestGameStates.remove(matchId);
     _gameListeners.remove(matchId);
     if (notifyRemote) onIncomingGameEnd?.call(matchId);
@@ -479,6 +506,7 @@ class RoomConnectionService extends ChangeNotifier {
     await _closeClient(client);
     _players.clear();
     _latestGameStates.clear();
+    _acceptedMatches.clear();
     _partnerId = '';
     _activeMatch = null;
     _roomCode = '';
@@ -521,16 +549,10 @@ class RoomConnectionService extends ChangeNotifier {
       }
       return;
     }
-    final builder = MqttClientPayloadBuilder()
-      ..addUTF8String(jsonEncode(data));
+    final builder = MqttClientPayloadBuilder()..addUTF8String(jsonEncode(data));
     final payload = builder.payload;
     if (payload == null) return;
-    client!.publishMessage(
-      topic,
-      MqttQos.atLeastOnce,
-      payload,
-      retain: retain,
-    );
+    client!.publishMessage(topic, MqttQos.atLeastOnce, payload, retain: retain);
   }
 
   String _presencePayload({required bool online}) => jsonEncode({
@@ -546,8 +568,10 @@ class RoomConnectionService extends ChangeNotifier {
 
   String _randomId(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    return List.generate(length, (_) => chars[_random.nextInt(chars.length)])
-        .join();
+    return List.generate(
+      length,
+      (_) => chars[_random.nextInt(chars.length)],
+    ).join();
   }
 
   Future<void> _closeClient(MqttClient? client) async {

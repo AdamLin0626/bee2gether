@@ -11,6 +11,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart'
 import 'package:sqflite_ffi/sqflite_ffi.dart'
     show sqfliteDatabaseFactoryFfi, sqfliteFfiInit;
 
+import 'models/gameCatalogModel.dart';
 import 'models/get_app_settings.dart';
 import 'models/i18n.dart';
 import 'models/onboarding_store.dart';
@@ -55,6 +56,7 @@ class _MyAppState extends State<MyApp> {
   bool _isReady = false;
   bool _requiresPairing = false;
   OnlineGameMatch? _pendingIncomingMatch;
+  String? _activeInviteMatchId;
   Object? _startupError;
   String _loadingMessage = 'loading.preparing';
 
@@ -62,7 +64,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _connection.onIncomingGameStart = _handleIncomingGameStart;
-    _connection.onIncomingGameEnd = closeIncomingOnlineGame;
+    _connection.onIncomingGameEnd = _handleIncomingGameEnd;
     unawaited(_initializeApp());
   }
 
@@ -71,9 +73,76 @@ class _MyAppState extends State<MyApp> {
       _pendingIncomingMatch = match;
       return;
     }
+    if (_activeInviteMatchId == match.matchId) return;
+    _activeInviteMatchId = match.matchId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(openIncomingOnlineGame(match));
+      if (!mounted) return;
+      final context = appNavigatorKey.currentContext;
+      final game = gameInfoFor(match.gameType);
+      if (context == null || game == null) {
+        _activeInviteMatchId = null;
+        _pendingIncomingMatch = match;
+        return;
+      }
+      unawaited(_showIncomingGameInvite(context, match, game));
     });
+  }
+
+  Future<void> _showIncomingGameInvite(
+    BuildContext context,
+    OnlineGameMatch match,
+    GameInfo game,
+  ) async {
+    try {
+      final accepted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(game.title),
+          content: Text('game.invite.message'.tr),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text('game.invite.decline'.tr),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text('game.invite.accept'.tr),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
+      if (accepted == true) {
+        if (_connection.acceptGameInvitation(match)) {
+          await openIncomingOnlineGame(match);
+        }
+      } else {
+        _connection.endOnlineGame(match.matchId);
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Could not show game invitation: $error\n$stackTrace');
+      _connection.endOnlineGame(match.matchId);
+    } finally {
+      if (_activeInviteMatchId == match.matchId) {
+        _activeInviteMatchId = null;
+      }
+    }
+  }
+
+  void _handleIncomingGameEnd(String matchId) {
+    if (_pendingIncomingMatch?.matchId == matchId) {
+      _pendingIncomingMatch = null;
+    }
+    if (_activeInviteMatchId == matchId) {
+      if (appNavigatorKey.currentState?.canPop() == true) {
+        appNavigatorKey.currentState!.pop();
+      }
+      _activeInviteMatchId = null;
+      return;
+    }
+    closeIncomingOnlineGame(matchId);
   }
 
   Future<void> _initializeApp() async {

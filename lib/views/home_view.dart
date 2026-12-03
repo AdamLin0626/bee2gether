@@ -31,7 +31,7 @@ class _HomeViewState extends State<HomeView> {
       HomeFrame(),
       DiarysFrame(),
       StoreFrame(),
-      GamesFrame(onToolbarSelected: _onToolbarSelected),
+      const GamesFrame(),
       SettingsFrame(),
     ];
   }

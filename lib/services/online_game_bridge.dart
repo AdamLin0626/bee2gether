@@ -23,7 +23,9 @@ class OnlineGameBridge extends ChangeNotifier {
   bool get isFinished => _adapter.isFinished;
   bool get isMyTurn => _adapter.turn == (isHost ? 1 : 2);
   bool get canInteract =>
-      _connection.isPartnerOnline && (isFinished || isMyTurn);
+      _connection.isPartnerOnline &&
+      _connection.isMatchAccepted(match.matchId) &&
+      (isFinished || isMyTurn);
 
   void start() {
     if (_started) return;

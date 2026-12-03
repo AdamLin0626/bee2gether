@@ -9,7 +9,7 @@ import 'package:sqflite/sqflite.dart';
 class I18n {
   I18n._();
 
-  static const int _databaseVersion = 3;
+  static const int _databaseVersion = 5;
   static Database? _db;
 
   /// 當前語系 (預設 'jp'，支援 'en', 'zh_TW', 'zh_CN', 'jp')
