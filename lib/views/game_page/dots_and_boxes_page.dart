@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/dotsAndBoxesController.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/i18n.dart';
 import 'game_page_components.dart';
 
 class DotsAndBoxesPage extends StatelessWidget {
@@ -16,24 +17,26 @@ class DotsAndBoxesPage extends StatelessWidget {
       final model = controller.model;
       final status = model.finished
           ? (model.score1 == model.score2
-                ? '平手'
-                : '玩家 ${model.score1 > model.score2 ? 1 : 2} 獲勝')
-          : '玩家 ${model.turn} 的回合';
+                ? 'game.draw'.tr
+                : 'game.player_won'.trWith(
+                    params: {'player': model.score1 > model.score2 ? 1 : 2},
+                  ))
+          : 'game.player_turn'.trWith(params: {'player': model.turn});
 
       return GamePageLayout(
         status: status,
-        subtitle: '連線完成方格即可得分，完成方格後可再走一回合',
+        subtitle: 'game.dots_and_boxes.subtitle'.tr,
         footer: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _ScoreBadge(
-              label: '玩家 1',
+              label: 'game.player'.trWith(params: {'player': 1}),
               score: model.score1,
               color: AppColors.darkOrange,
             ),
             const SizedBox(width: 12),
             _ScoreBadge(
-              label: '玩家 2',
+              label: 'game.player'.trWith(params: {'player': 2}),
               score: model.score2,
               color: AppColors.darkBlue,
             ),

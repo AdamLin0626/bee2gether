@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/ticTacToeController.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/i18n.dart';
 import 'game_page_components.dart';
 
 class TicTacToePage extends StatelessWidget {
@@ -15,15 +16,15 @@ class TicTacToePage extends StatelessWidget {
     builder: (context, _) {
       final model = controller.model;
       final status = switch (model.winner) {
-        1 => '玩家 1 獲勝',
-        2 => '玩家 2 獲勝',
-        -1 => '平手',
-        _ => '玩家 ${model.turn} 的回合',
+        1 => 'game.player_won'.trWith(params: {'player': 1}),
+        2 => 'game.player_won'.trWith(params: {'player': 2}),
+        -1 => 'game.draw'.tr,
+        _ => 'game.player_turn'.trWith(params: {'player': model.turn}),
       };
 
       return GamePageLayout(
         status: status,
-        subtitle: '玩家 1 使用 X，玩家 2 使用 O',
+        subtitle: 'game.tictactoe.subtitle'.tr,
         board: AspectRatio(
           aspectRatio: 1,
           child: GridView.builder(

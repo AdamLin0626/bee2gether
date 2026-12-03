@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/i18n.dart';
 import '/core/theme/app_colors.dart';
 
@@ -11,21 +12,30 @@ class DiaryDayDetail {
   final DateTime date;
   final int loveDaysCount;
 
-  const DiaryDayDetail({
-    required this.date,
-    required this.loveDaysCount,
-  });
+  const DiaryDayDetail({required this.date, required this.loveDaysCount});
 
   String get formattedDateTitle {
-    const weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
-    final weekdayText = weekdays[date.weekday - 1];
-    return '${date.month}月 ${date.day}日 $weekdayText';
+    return 'diary.formatted_date'.trWith(
+      params: {
+        'month': date.month,
+        'day': date.day,
+        'weekday': 'diary.weekday.${date.weekday}'.tr,
+      },
+    );
   }
 }
 
 class DiaryCalendarModel {
   static final DateTime relationshipStartDate = DateTime(2025, 3, 28);
-  static const List<int> availableYears = [2023, 2024, 2025, 2026, 2027, 2028, 2029];
+  static const List<int> availableYears = [
+    2023,
+    2024,
+    2025,
+    2026,
+    2027,
+    2028,
+    2029,
+  ];
 
   final int year;
   final int month;
@@ -73,10 +83,8 @@ class DiaryCalendarModel {
 class DiarysController extends ChangeNotifier {
   DiaryCalendarModel _model;
 
-  DiarysController({
-    int initialYear = 2026,
-    int initialMonth = 12,
-  }) : _model = DiaryCalendarModel(year: initialYear, month: initialMonth);
+  DiarysController({int initialYear = 2026, int initialMonth = 12})
+    : _model = DiaryCalendarModel(year: initialYear, month: initialMonth);
 
   DiaryCalendarModel get model => _model;
 
@@ -90,8 +98,12 @@ class DiarysController extends ChangeNotifier {
         .clamp(0, DiaryCalendarModel.availableYears.length - 1);
     final initialMonthIndex = (tempMonth - 1).clamp(0, 11);
 
-    final yearController = FixedExtentScrollController(initialItem: initialYearIndex);
-    final monthController = FixedExtentScrollController(initialItem: initialMonthIndex);
+    final yearController = FixedExtentScrollController(
+      initialItem: initialYearIndex,
+    );
+    final monthController = FixedExtentScrollController(
+      initialItem: initialMonthIndex,
+    );
 
     final result = await showModalBottomSheet<({int year, int month})>(
       context: context,
@@ -105,7 +117,8 @@ class DiarysController extends ChangeNotifier {
           initialYear: tempYear,
           initialMonth: tempMonth,
           onConfirm: (selectedYear, selectedMonth) {
-            Navigator.of(sheetContext).pop((year: selectedYear, month: selectedMonth));
+            Navigator.of(sheetContext)
+                .pop((year: selectedYear, month: selectedMonth));
           },
         );
       },
@@ -193,9 +206,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
           _buildTopHeader(),
           _buildMonthSelector(context),
           _buildActionCards(),
-          Expanded(
-            child: _buildCalendarSection(context),
-          ),
+          Expanded(child: _buildCalendarSection(context)),
         ],
       ),
     );
@@ -207,15 +218,12 @@ class _DiarysFrameState extends State<DiarysFrame> {
 
   Widget _buildTopHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'diary'.tr,
+            'diary.title'.tr,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w900,
@@ -229,10 +237,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: AppColors.whiteColor,
-                border: Border.all(
-                  color: AppColors.gray25Color,
-                  width: 1,
-                ),
+                border: Border.all(color: AppColors.gray25Color, width: 1),
               ),
               child: const Icon(
                 Icons.settings_outlined,
@@ -263,16 +268,10 @@ class _DiarysFrameState extends State<DiarysFrame> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.blackColor,
-                  border: Border.all(
-                    color: AppColors.gray25Color,
-                    width: 1,
-                  ),
+                  border: Border.all(color: AppColors.gray25Color, width: 1),
                 ),
                 child: Text(
                   '${model.year}',
@@ -292,7 +291,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${model.month}月的我們',
+                      'diary.month_ours'.trWith(params: {'month': model.month}),
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
@@ -333,15 +332,12 @@ class _DiarysFrameState extends State<DiarysFrame> {
 
   Widget _buildActionCards() {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: Row(
         children: [
           Expanded(
             child: _BauhausFeatureCard(
-              title: '願望清單',
+              title: 'diary.wishlist'.tr,
               accentColor: AppColors.darkRed,
               icon: Icons.favorite,
               isCircleIconBg: true,
@@ -351,7 +347,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
           const SizedBox(width: 14),
           Expanded(
             child: _BauhausFeatureCard(
-              title: '紀念日',
+              title: 'diary.anniversary'.tr,
               accentColor: AppColors.darkBlue,
               icon: Icons.cake,
               isCircleIconBg: false,
@@ -368,15 +364,10 @@ class _DiarysFrameState extends State<DiarysFrame> {
   // ==================================================
 
   Widget _buildCalendarSection(BuildContext context) {
-    const List<String> weekDays = [
-      '週日',
-      '週一',
-      '週二',
-      '週三',
-      '週四',
-      '週五',
-      '週六',
-    ];
+    final weekDays = List<String>.generate(
+      7,
+      (index) => 'diary.weekday.short.$index'.tr,
+    );
 
     final model = _controller.model;
     final int leadingEmptyDays = model.leadingEmptyDays;
@@ -417,8 +408,7 @@ class _DiarysFrameState extends State<DiarysFrame> {
             child: GridView.builder(
               padding: const EdgeInsets.only(bottom: 84),
               physics: const BouncingScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 7,
                 childAspectRatio: 0.72,
                 crossAxisSpacing: 6,
@@ -564,7 +554,9 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                           '$y',
                           style: TextStyle(
                             fontSize: isSelected ? 20 : 17,
-                            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w900
+                                : FontWeight.w500,
                             color: isSelected
                                 ? AppColors.blackColor
                                 : AppColors.blackColor.withValues(alpha: 0.45),
@@ -588,10 +580,12 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                       final isSelected = m == _currentMonth;
                       return Center(
                         child: Text(
-                          '$m月',
+                          'diary.month_short'.trWith(params: {'month': m}),
                           style: TextStyle(
                             fontSize: isSelected ? 20 : 17,
-                            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w900
+                                : FontWeight.w500,
                             color: isSelected
                                 ? AppColors.blackColor
                                 : AppColors.blackColor.withValues(alpha: 0.45),
@@ -616,9 +610,9 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                   border: Border.all(color: AppColors.gray25Color, width: 1),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  '選擇',
-                  style: TextStyle(
+                child: Text(
+                  'common.select'.tr,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                     color: AppColors.blackColor,
@@ -678,7 +672,7 @@ class _DayScheduleBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '相愛的 第 ${detail.loveDaysCount}天',
+            'diary.love_days'.trWith(params: {'days': detail.loveDaysCount}),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -707,7 +701,7 @@ class _DayScheduleBottomSheet extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      '試著新增一個新的行程吧！',
+                      'diary.empty_day'.tr,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -753,10 +747,7 @@ class _BauhausFeatureCard extends StatelessWidget {
         height: 62,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          border: Border.all(
-            color: AppColors.gray25Color,
-            width: 1,
-          ),
+          border: Border.all(color: AppColors.gray25Color, width: 1),
         ),
         child: Row(
           children: [
@@ -765,10 +756,7 @@ class _BauhausFeatureCard extends StatelessWidget {
               height: double.infinity,
               decoration: BoxDecoration(
                 color: accentColor,
-                border: Border.all(
-                  color: AppColors.gray25Color,
-                  width: 1,
-                ),
+                border: Border.all(color: AppColors.gray25Color, width: 1),
               ),
               child: Center(
                 child: Container(
@@ -778,16 +766,9 @@ class _BauhausFeatureCard extends StatelessWidget {
                     shape: isCircleIconBg
                         ? BoxShape.circle
                         : BoxShape.rectangle,
-                    border: Border.all(
-                      color: AppColors.gray25Color,
-                      width: 1,
-                    ),
+                    border: Border.all(color: AppColors.gray25Color, width: 1),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: AppColors.blackColor,
-                  ),
+                  child: Icon(icon, size: 18, color: AppColors.blackColor),
                 ),
               ),
             ),

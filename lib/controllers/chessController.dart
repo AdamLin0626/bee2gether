@@ -90,10 +90,12 @@ class ChessController extends ChangeNotifier {
     model.selected = null;
     if (piece.toLowerCase() == 'k') {
       model.finished = true;
-      model.status = '玩家 ${model.turn} 吃到對方國王。';
+      model.status = 'game.chess.player${model.turn}_won';
     } else {
       model.turn = 3 - model.turn;
-      model.status = '玩家 ${model.turn} 的回合（${model.turn == 1 ? '白棋' : '黑棋'}）。';
+      model.status = model.turn == 1
+          ? 'game.chess.white_turn'
+          : 'game.chess.black_turn';
     }
     notifyListeners();
   }
@@ -103,7 +105,7 @@ class ChessController extends ChangeNotifier {
     model.board.setRange(0, 64, fresh.board);
     model.turn = 1;
     model.selected = null;
-    model.status = '玩家 1（白棋）先行。';
+    model.status = 'game.chess.initial';
     model.finished = false;
     notifyListeners();
   }

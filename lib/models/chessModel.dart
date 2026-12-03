@@ -16,7 +16,7 @@ class ChessModel {
   bool whiteQueenSideCastle = true;
   bool blackKingSideCastle = true;
   bool blackQueenSideCastle = true;
-  String status = '玩家 1（白棋）先行。';
+  String status = 'game.chess.initial';
   bool finished = false;
   bool isCurrentPlayerInCheck = false;
 }

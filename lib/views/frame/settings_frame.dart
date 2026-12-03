@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/app_settng.dart';
 import '../../models/get_app_settings.dart';
+import '../../models/i18n.dart';
 
 // styles
 import '/core/theme/app_colors.dart';
@@ -41,37 +42,39 @@ class _SettingsFrameState extends State<SettingsFrame> {
       await AppSettings.setValue(setting.name, value);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${setting.name} saved')),
+        SnackBar(
+          content: Text(
+            'settings.saved'.trWith(
+              params: {'name': _displayName(setting.name)},
+            ),
+          ),
+        ),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save ${setting.name}: $error')),
+        SnackBar(
+          content: Text(
+            'settings.save_failed'.trWith(
+              params: {'name': _displayName(setting.name)},
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _savingKeys.remove(setting.name));
     }
   }
 
-  Widget neoBox({
-    required Widget child,
-    Color color = Colors.white,
-  }) {
+  Widget neoBox({required Widget child, Color color = Colors.white}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color,
-        border: Border.all(
-          color: Colors.black,
-          width: 3,
-        ),
+        border: Border.all(color: Colors.black, width: 3),
         boxShadow: const [
-          BoxShadow(
-            color: Colors.black,
-            offset: Offset(6, 6),
-            blurRadius: 0,
-          ),
+          BoxShadow(color: Colors.black, offset: Offset(6, 6), blurRadius: 0),
         ],
       ),
       child: child,
@@ -81,20 +84,17 @@ class _SettingsFrameState extends State<SettingsFrame> {
   Widget title(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: AppTextStyles.mainTitle,
-      ),
+      child: Text(text, style: AppTextStyles.mainTitle),
     );
   }
 
   String _displayName(String name) {
-    return name
-        .replaceAll(RegExp(r'[_-]+'), ' ')
-        .split(' ')
-        .where((part) => part.isNotEmpty)
-        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-        .join(' ');
+    return switch (name) {
+      'A_name' => 'settings.person_a'.tr,
+      'B_name' => 'settings.person_b'.tr,
+      'language' => 'settings.language'.tr,
+      _ => 'settings.$name'.tr,
+    };
   }
 
   Widget _settingControl(AppSetting setting) {
@@ -110,7 +110,9 @@ class _SettingsFrameState extends State<SettingsFrame> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (value) => _saveSetting(setting, value),
                 decoration: InputDecoration(
-                  hintText: 'Enter ${setting.name}',
+                  hintText: 'settings.enter_value'.trWith(
+                    params: {'name': _displayName(setting.name)},
+                  ),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
                     borderSide: BorderSide(width: 3, color: Colors.black),
@@ -123,7 +125,7 @@ class _SettingsFrameState extends State<SettingsFrame> {
               onPressed: isSaving
                   ? null
                   : () => _saveSetting(setting, controller.text),
-              child: Text(isSaving ? 'Saving...' : 'Save'),
+              child: Text((isSaving ? 'common.saving' : 'common.save').tr),
             ),
           ],
         );
@@ -131,7 +133,7 @@ class _SettingsFrameState extends State<SettingsFrame> {
         final value = setting.value as bool? ?? false;
         return Row(
           children: [
-            Expanded(child: Text(value ? 'On' : 'Off')),
+            Expanded(child: Text((value ? 'common.on' : 'common.off').tr)),
             Switch(
               value: value,
               onChanged: (nextValue) => _saveSetting(setting, nextValue),
@@ -140,10 +142,12 @@ class _SettingsFrameState extends State<SettingsFrame> {
         );
       case SettingType.dropdown:
         final options = setting.option ?? const <String>[];
-        if (options.isEmpty) return const Text('No options defined.');
+        if (options.isEmpty) return Text('settings.no_options'.tr);
 
         final currentValue = setting.value?.toString();
-        final selectedValue = options.contains(currentValue) ? currentValue : null;
+        final selectedValue = options.contains(currentValue)
+            ? currentValue
+            : null;
         return DropdownButtonFormField<String>(
           initialValue: selectedValue,
           decoration: const InputDecoration(
@@ -156,7 +160,7 @@ class _SettingsFrameState extends State<SettingsFrame> {
               .map(
                 (option) => DropdownMenuItem<String>(
                   value: option,
-                  child: Text(option),
+                  child: Text('settings.language.$option'.tr),
                 ),
               )
               .toList(),
@@ -172,10 +176,7 @@ class _SettingsFrameState extends State<SettingsFrame> {
       color: AppColors.backgroundColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          title(_displayName(setting.name)),
-          _settingControl(setting),
-        ],
+        children: [title(_displayName(setting.name)), _settingControl(setting)],
       ),
     );
   }
@@ -189,11 +190,9 @@ class _SettingsFrameState extends State<SettingsFrame> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          title('General'),
+          title('settings.general'.tr),
           if (settings.isEmpty)
-            neoBox(
-              child: const Text('Add settings in app_settng.dart.'),
-            )
+            neoBox(child: Text('settings.empty'.tr))
           else
             for (final setting in settings) _settingEditor(setting),
         ],

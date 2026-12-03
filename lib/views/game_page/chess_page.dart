@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/chessController.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/i18n.dart';
 import 'game_page_components.dart';
 
 class ChessPage extends StatelessWidget {
@@ -15,8 +16,8 @@ class ChessPage extends StatelessWidget {
     builder: (context, _) {
       final model = controller.model;
       return GamePageLayout(
-        status: model.status,
-        subtitle: '選取棋子後點擊目的格。白棋先行。',
+        status: model.status.tr,
+        subtitle: 'game.chess.subtitle'.tr,
         board: AspectRatio(
           aspectRatio: 1,
           child: GridView.builder(

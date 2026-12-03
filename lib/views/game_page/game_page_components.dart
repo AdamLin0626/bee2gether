@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shapes.dart';
 import '../../core/theme/text_styles.dart';
+import '../../models/i18n.dart';
 
 class GamePageLayout extends StatelessWidget {
   const GamePageLayout({
@@ -37,7 +38,7 @@ class GamePageLayout extends StatelessWidget {
               GameBoardPanel(child: board),
               const SizedBox(height: 22),
               GameActionButton(
-                label: '重新開始',
+                label: 'common.restart'.tr,
                 icon: Icons.refresh_rounded,
                 onPressed: onRestart,
               ),
